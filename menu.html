@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cookie Collection | Fourtune Cookies</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <div class="logo">☘ Fourtune Cookies</div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="story.html">Our Story</a>
+    <a href="menu.html">Cookies</a>
+    <a href="checkout.html">Checkout</a>
+  </nav>
+</header>
+
+<section>
+  <p class="eyebrow">THE COOKIE COLLECTION</p>
+  <h1>Find Your Lucky Bite.</h1>
+  <p>Choose your favorite freshly baked treats.</p>
+
+  <div class="products">
+    <article class="product">
+      <div class="cookie-art">🍪</div>
+      <h3>Everlucky</h3>
+      <p>Our original chocolate-chip cookie.</p>
+      <p class="price">₱40</p>
+    </article>
+
+    <article class="product">
+      <div class="cookie-art">🍪</div>
+      <h3>Sweet Fourtune</h3>
+      <p>A delicious red velvet cookie.</p>
+      <p class="price">₱45</p>
+    </article>
+
+    <article class="product">
+      <div class="cookie-art">🍪</div>
+      <h3>Lucky Lumi</h3>
+      <p>A soft cookie with delicate white chocolate.</p>
+      <p class="price">₱50</p>
+    </article>
+
+    <article class="product">
+      <div class="cookie-art">🍪</div>
+      <h3>Golden Wish</h3>
+      <p>A s'mores-inspired chocolatey treat.</p>
+      <p class="price">₱55</p>
+    </article>
+  </div>
+
+  <div class="builder">
+    <h2>Build Your Lucky Box</h2>
+    <p>Choose a half-dozen or one-dozen box and mix your flavors.</p>
+
+    <label>Box size
+      <select id="boxSize" onchange="makeFlavors()">
+        <option value="6">Half-dozen (6 cookies)</option>
+        <option value="12">One-dozen (12 cookies)</option>
+      </select>
+    </label>
+
+    <div id="flavors"></div>
+    <p id="counter" class="muted">0 of 6 selected</p>
+    <button class="button" onclick="addBox()">Add Box to Cart</button>
+    <p id="message" class="muted"></p>
+  </div>
+</section>
+
+<footer>
+  <h2 style="color:white">Fourtune Cookies ☘</h2>
+  <p>THANK YOU LUCKY CHARMS!</p>
+</footer>
+
+<script src="js/script.js"></script>
+<script>
+function makeFlavors() {
+  const size = Number(document.getElementById("boxSize").value);
+  const items = [
+    ["everlucky","Everlucky"],
+    ["sweet","Sweet Fourtune"],
+    ["lumi","Lucky Lumi"],
+    ["golden","Golden Wish"]
+  ];
+
+  document.getElementById("flavors").innerHTML =
+    items.map(([id,name]) => `
+      <label class="flavor-row">
+        ${name}
+        <input type="number" min="0" max="${size}" value="0" data-id="${id}">
+      </label>
+    `).join("");
+
+  document.querySelectorAll("#flavors input").forEach(x => {
+    x.addEventListener("input", updateCounter);
+  });
+
+  updateCounter();
+}
+
+function updateCounter() {
+  const size = Number(document.getElementById("boxSize").value);
+  let count = 0;
+
+  document.querySelectorAll("#flavors input").forEach(x => {
+    let qty = Math.max(0, Number(x.value) || 0);
+    if(qty > size) {
+      qty = size;
+      x.value = size;
+    }
+    count += qty;
+  });
+
+  document.getElementById("counter").textContent =
+    `${count} of ${size} selected`;
+}
+
+function addBox() {
+  const size = Number(document.getElementById("boxSize").value);
+  const inputs = document.querySelectorAll("#flavors input");
+  let count = 0;
+  const selected = [];
+
+  inputs.forEach(x => {
+    const qty = Number(x.value) || 0;
+    count += qty;
+    if(qty > 0) selected.push({id:x.dataset.id,qty});
+  });
+
+  if(count !== size) {
+    alert(`Please select exactly ${size} cookies.`);
+    return;
+  }
+
+  addItems(selected);
+  document.getElementById("message").textContent =
+    "Your box has been added to your cart!";
+}
+
+makeFlavors();
+</script>
+
+</body>
+</html>

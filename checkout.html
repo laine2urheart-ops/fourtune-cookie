@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout | Fourtune Cookies</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <div class="logo">☘ Fourtune Cookies</div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="story.html">Our Story</a>
+    <a href="menu.html">Cookies</a>
+  </nav>
+</header>
+
+<section>
+  <p class="eyebrow">YOUR SWEET SELECTION</p>
+  <h1>Shopping Cart.</h1>
+
+  <div class="panel">
+    <div id="cartItems"></div>
+    <h3 id="total">Total: ₱0.00</h3>
+    <button class="button" onclick="clearCart()">Clear Cart</button>
+  </div>
+
+  <div class="panel">
+    <h2>Checkout Details</h2>
+
+    <form id="orderForm">
+      <label>Full Name
+        <input name="name" required>
+      </label>
+
+      <label>Contact Number
+        <input name="phone" type="tel" required>
+      </label>
+
+      <label>Delivery Address
+        <textarea name="address" rows="3" required></textarea>
+      </label>
+
+      <label>Payment Method
+        <select name="payment" required>
+          <option value="">Choose payment</option>
+          <option>GCash</option>
+          <option>Bank Transfer</option>
+          <option>Cash on Delivery</option>
+        </select>
+      </label>
+
+      <label>Order Notes
+        <textarea name="notes"></textarea>
+      </label>
+
+      <button class="button" type="submit">Place My Order</button>
+    </form>
+
+    <p id="message" class="muted"></p>
+  </div>
+</section>
+
+<footer>
+  <h2 style="color:white">Fourtune Cookies ☘</h2>
+  <p>THANK YOU LUCKY CHARMS!</p>
+</footer>
+
+<script src="js/script.js"></script>
+<script>
+function showCart() {
+  const cart = getCart();
+  document.getElementById("cartItems").innerHTML =
+    cart.length
+      ? cart.map((x,i) => `
+        <div class="cart-item">
+          <span>${x.qty} × ${x.name}</span>
+          <span>₱${(x.qty*x.price).toFixed(2)}
+          <button onclick="removeItem(${i})">×</button></span>
+        </div>
+      `).join("")
+      : "<p>Your cart is empty.</p>";
+
+  const total = cart.reduce((sum,x) => sum+x.qty*x.price,0);
+  document.getElementById("total").textContent =
+    "Total: ₱" + total.toFixed(2);
+}
+
+document.getElementById("orderForm").addEventListener("submit", e => {
+  e.preventDefault();
+
+  const cart = getCart();
+  if(!cart.length) {
+    alert("Your cart is empty!");
+    return;
+  }
+
+  const data = new FormData(e.target);
+  const orders = JSON.parse(localStorage.getItem("fourtuneOrders") || "[]");
+
+  orders.push({
+    name:data.get("name"),
+    phone:data.get("phone"),
+    address:data.get("address"),
+    payment:data.get("payment"),
+    notes:data.get("notes"),
+    items:cart,
+    total:cart.reduce((sum,x)=>sum+x.qty*x.price,0),
+    status:"Pending"
+  });
+
+  localStorage.setItem("fourtuneOrders",JSON.stringify(orders));
+  clearCart();
+  showCart();
+  e.target.reset();
+
+  document.getElementById("message").textContent =
+    "Thank you, lucky charm! Your demo order has been saved in this browser.";
+});
+
+showCart();
+</script>
+
+</body>
+</html>
